@@ -3,7 +3,106 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, Pause, Play, RotateCcw, Server, Smartphone } from 'lucide-react'
 import type { LearningTopic } from '../types/learning'
 
+function TokenizationConceptAnimation() {
+  const [playing, setPlaying] = useState(true)
+  const [phase, setPhase] = useState(0)
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => setPhase((current) => (current + 1) % 3), 2200)
+    return () => window.clearInterval(timer)
+  }, [playing])
+
+  const pieces = ['The', 'curious', 'cat', 'is', 'learn', '##ing']
+  const ids = ['419', '8492', '2421', '318', '4065', '2119']
+
+  return (
+    <div className="mt-5 overflow-hidden rounded-2xl border border-[#dedfef] bg-[#f8f7fc] dark:border-line dark:bg-[#1c1d27]">
+      <div className="flex items-center justify-between border-b border-[#e5e5f1] px-4 py-3 dark:border-line">
+        <div>
+          <p className="text-[10px] font-bold text-[#7168a7]">Example: preparing one sentence</p>
+          <p className="mt-0.5 text-[9px] text-muted">{phase === 0 ? 'Start with the sentence' : phase === 1 ? 'Split it into useful pieces' : 'Give each piece a model ID'}</p>
+        </div>
+        <button type="button" onClick={() => setPlaying((current) => !current)} className="icon-button !h-8 !w-8" aria-label={playing ? 'Pause tokenization animation' : 'Play tokenization animation'}>
+          {playing ? <Pause size={13} /> : <Play size={13} />}
+        </button>
+      </div>
+
+      <div className="relative min-h-[150px] px-4 py-5">
+        <motion.div
+          animate={{ y: phase === 0 ? 0 : -2, scale: phase === 0 ? 1 : 0.96 }}
+          className="mx-auto w-fit rounded-xl border border-[#dfdbee] bg-surface px-4 py-3 text-center shadow-sm"
+        >
+          <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">Original text</p>
+          <p className="mt-1.5 text-[13px] font-bold">“The curious cat is learning.”</p>
+        </motion.div>
+
+        <motion.div
+          animate={{ opacity: phase === 0 ? 0 : 1, y: phase === 0 ? 8 : 0 }}
+          transition={{ duration: 0.35 }}
+          className="mt-5 flex flex-wrap justify-center gap-1.5"
+        >
+          {pieces.map((piece, index) => (
+            <motion.div
+              key={piece}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{
+                opacity: phase >= 1 ? 1 : 0,
+                scale: phase >= 1 ? 1 : 0.8,
+                y: phase === 2 ? -2 : 0,
+              }}
+              transition={{ delay: index * 0.055, duration: 0.28 }}
+              className="flex flex-col items-center"
+            >
+              <span className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${phase === 2 ? 'border-[#bcb5dc] bg-[#ece9f8] text-[#645a99]' : 'border-[#dce5dc] bg-[#eef5ef] text-[#497258]'}`}>
+                {piece}
+              </span>
+              <AnimatePresence>
+                {phase === 2 && (
+                  <motion.span
+                    initial={{ opacity: 0, y: -3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-1 text-[8px] font-semibold text-muted"
+                  >
+                    #{ids[index]}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      <div className="border-t border-[#e5e5f1] px-4 py-3 dark:border-line">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={phase}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="text-[10px] leading-relaxed text-muted"
+          >
+            {phase === 0
+              ? 'The model starts with text, the same way we do.'
+              : phase === 1
+                ? 'Common words stay together. A less familiar ending may become a smaller subword piece.'
+                : 'The tokenizer converts each piece into a number the model can use for the next prediction.'}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
 export function ConceptAnimation({ topic }: { topic: LearningTopic }) {
+  if (topic.visualization === 'tokenization') {
+    return <TokenizationConceptAnimation />
+  }
+  return <GenericConceptAnimation topic={topic} />
+}
+
+function GenericConceptAnimation({ topic }: { topic: LearningTopic }) {
   const [activeStep, setActiveStep] = useState(0)
   const [playing, setPlaying] = useState(true)
 
@@ -23,6 +122,8 @@ export function ConceptAnimation({ topic }: { topic: LearningTopic }) {
         ? ['Sorted list', 'Middle', 'Answer']
         : topic.visualization === 'solar'
           ? ['Motion', 'Gravity', 'Orbit']
+        : topic.visualization === 'tokenization'
+          ? ['Sentence', 'Pieces', 'Model']
           : ['Idea', 'Connect', 'Understand']
 
   return (
@@ -184,6 +285,91 @@ function SolarVisualization() {
   )
 }
 
+function TokenizationVisualization() {
+  const [phase, setPhase] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const textPieces = [
+    { piece: 'The', id: '419' },
+    { piece: 'curious', id: '8492' },
+    { piece: 'cat', id: '2421' },
+    { piece: 'learn', id: '4065' },
+    { piece: '##ing', id: '2119' },
+  ]
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => setPhase((current) => (current + 1) % 3), 1800)
+    return () => window.clearInterval(timer)
+  }, [playing])
+
+  return (
+    <div className="p-5 md:p-7">
+      <div className="mb-5 flex items-center justify-between">
+        <div>
+          <p className="text-[11px] font-bold">Turn one sentence into model pieces</p>
+          <p className="mt-1 text-[10px] text-muted">Example: “The curious cat is learning.”</p>
+        </div>
+        <div className="flex gap-2">
+          <button className="icon-button !h-8 !w-8" onClick={() => { setPhase(0); setPlaying(false) }} aria-label="Reset tokenization">
+            <RotateCcw size={14} />
+          </button>
+          <button className="flex h-8 items-center gap-1.5 rounded-lg bg-forest px-3 text-[10px] font-bold text-white" onClick={() => setPlaying((current) => !current)}>
+            {playing ? <Pause size={13} /> : <Play size={13} />}
+            {playing ? 'Pause' : 'Play'}
+          </button>
+        </div>
+      </div>
+
+      <div className="visual-stage min-h-[220px] px-4 py-5">
+        <motion.div
+          layout
+          className="mx-auto w-fit rounded-xl border border-line bg-surface px-4 py-3 text-center shadow-sm"
+          animate={{ opacity: phase === 0 ? 1 : 0.72, y: phase === 0 ? 0 : -4 }}
+        >
+          <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">Sentence</p>
+          <p className="mt-1 text-[12px] font-bold">The curious cat is learning.</p>
+        </motion.div>
+
+        <motion.div
+          animate={{ opacity: phase >= 1 ? 1 : 0, y: phase >= 1 ? 0 : 10 }}
+          className="mt-5 flex flex-wrap justify-center gap-2"
+        >
+          {textPieces.map((item, index) => (
+            <motion.div
+              key={item.piece}
+              animate={{ scale: phase === 1 && index === 3 ? [1, 1.08, 1] : 1 }}
+              transition={{ duration: 0.8, repeat: playing && phase === 1 && index === 3 ? Infinity : 0 }}
+              className="flex flex-col items-center"
+            >
+              <span className={`rounded-lg border px-2.5 py-2 text-[10px] font-bold ${phase === 2 ? 'border-[#bab3d9] bg-[#eeebf8] text-[#675c9e]' : 'border-[#cfe0d1] bg-[#edf5ee] text-[#4c7657]'}`}>
+                {item.piece}
+              </span>
+              {phase === 2 && (
+                <motion.span initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="mt-1 text-[8px] font-semibold text-muted">
+                  ID {item.id}
+                </motion.span>
+              )}
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-surface px-3.5 py-3">
+        <span className="text-[10px] font-semibold">
+          {phase === 0
+            ? 'First, the tokenizer reads the whole sentence.'
+            : phase === 1
+              ? 'Next, it splits rare or long words into familiar pieces.'
+              : 'Finally, each token becomes a vocabulary ID for the model.'}
+        </span>
+        <span className="ml-3 shrink-0 rounded-full bg-[#eeebf8] px-2 py-1 text-[9px] font-bold text-[#675c9e]">
+          {phase === 0 ? 'Read' : phase === 1 ? 'Split' : 'Encode'}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function GenericVisualization({ title }: { title: string }) {
   return <div className="p-5 md:p-7"><div className="mb-4"><p className="text-[11px] font-bold">Build a mental model</p><p className="mt-1 text-[10px] text-muted">Follow how the pieces connect</p></div><div className="visual-stage flex min-h-[206px] flex-col items-center justify-center gap-5 p-6"><div className="rounded-2xl bg-surface px-5 py-3 text-xs font-bold shadow-sm">{title}</div><div className="flex items-center gap-3 text-forest"><span className="h-px w-8 bg-[#bfd3c0]" /><ArrowDown size={15} /><span className="h-px w-8 bg-[#bfd3c0]" /></div><div className="flex flex-wrap justify-center gap-2">{['Main idea', 'How it works', 'Why it matters'].map((item) => <span key={item} className="rounded-xl border border-line bg-surface px-3 py-2 text-[10px] font-semibold">{item}</span>)}</div></div><p className="mt-3 text-[10px] leading-relaxed text-muted">A useful way to understand a new topic is to connect its central idea to the steps around it.</p></div>
 }
@@ -194,6 +380,7 @@ export function Visualization({ topic }: { topic: LearningTopic }) {
     case 'neural': return <NeuralVisualization />
     case 'binary': return <BinaryVisualization />
     case 'solar': return <SolarVisualization />
+    case 'tokenization': return <TokenizationVisualization />
     default: return <GenericVisualization title={topic.title} />
   }
 }

@@ -1,4 +1,4 @@
-export type VisualizationKind = 'http' | 'neural' | 'binary' | 'solar' | 'generic'
+export type VisualizationKind = 'http' | 'neural' | 'binary' | 'solar' | 'tokenization' | 'generic'
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 export type ExplanationLength = 'Short' | 'Detailed'
 
