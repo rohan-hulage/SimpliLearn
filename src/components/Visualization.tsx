@@ -95,9 +95,84 @@ function TokenizationConceptAnimation() {
   )
 }
 
+function PcfConceptAnimation() {
+  const [playing, setPlaying] = useState(true)
+  const [phase, setPhase] = useState(0)
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => setPhase((current) => (current + 1) % 4), 2200)
+    return () => window.clearInterval(timer)
+  }, [playing])
+
+  const labels = ['App data', 'Host app', 'PCF control', 'Updated data']
+
+  return (
+    <div className="mt-5 overflow-hidden rounded-2xl border border-[#dedfef] bg-[#f8f7fc] dark:border-line dark:bg-[#1c1d27]">
+      <div className="flex items-center justify-between border-b border-[#e5e5f1] px-4 py-3 dark:border-line">
+        <div>
+          <p className="text-[10px] font-bold text-[#7168a7]">Example: a custom star rating</p>
+          <p className="mt-0.5 text-[9px] text-muted">{phase === 0 ? 'The app holds a number' : phase === 1 ? 'Power Apps passes it to the control' : phase === 2 ? 'The control renders four stars' : 'A new rating updates the app value'}</p>
+        </div>
+        <button type="button" onClick={() => setPlaying((current) => !current)} className="icon-button !h-8 !w-8" aria-label={playing ? 'Pause PCF animation' : 'Play PCF animation'}>
+          {playing ? <Pause size={13} /> : <Play size={13} />}
+        </button>
+      </div>
+
+      <div className="relative grid min-h-[170px] grid-cols-4 items-center gap-2 px-3 py-5">
+        {labels.map((label, index) => (
+          <motion.div
+            key={label}
+            animate={{
+              y: index === phase % 4 ? [0, -5, 0] : 0,
+              scale: index === phase % 4 ? [1, 1.06, 1] : 1,
+            }}
+            transition={{ duration: 1, repeat: playing && index === phase % 4 ? Infinity : 0 }}
+            className="z-10 flex flex-col items-center gap-2 text-center"
+          >
+            <div className={`flex h-12 w-12 items-center justify-center rounded-2xl border shadow-sm ${index === 2 ? 'border-[#bab3d9] bg-[#eeebf8] text-[#675c9e]' : 'border-[#cfe0d1] bg-[#edf5ee] text-[#4c7657]'}`}>
+              {index === 0 ? '4' : index === 1 ? 'App' : index === 2 ? '★' : '5'}
+            </div>
+            <span className="text-[8px] font-bold text-muted">{label}</span>
+          </motion.div>
+        ))}
+        <svg className="absolute inset-x-3 top-0 h-full w-[calc(100%-24px)]" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M70 85H530" fill="none" stroke="#cfdacf" strokeWidth="2" strokeDasharray="6 8" />
+          <motion.circle
+            key={phase}
+            r="7"
+            cy="85"
+            fill="#7168a7"
+            initial={{ cx: 70, opacity: 0 }}
+            animate={{ cx: phase >= 3 ? [530, 70] : [70, 530], opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 1.8, repeat: playing ? Infinity : 0 }}
+          />
+        </svg>
+      </div>
+
+      <div className="border-t border-[#e5e5f1] px-4 py-3 dark:border-line">
+        <AnimatePresence mode="wait">
+          <motion.p key={phase} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="text-[10px] leading-relaxed text-muted">
+            {phase === 0
+              ? 'The underlying app field contains a numeric score.'
+              : phase === 1
+                ? 'Power Apps passes the field value and app context into the PCF control.'
+                : phase === 2
+                  ? 'The custom control turns that value into four highlighted stars.'
+                  : 'When the user chooses five stars, the control sends 5 back to the app.'}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
 export function ConceptAnimation({ topic }: { topic: LearningTopic }) {
   if (topic.visualization === 'tokenization') {
     return <TokenizationConceptAnimation />
+  }
+  if (topic.visualization === 'pcf') {
+    return <PcfConceptAnimation />
   }
   return <GenericConceptAnimation topic={topic} />
 }
@@ -370,6 +445,75 @@ function TokenizationVisualization() {
   )
 }
 
+function PcfVisualization() {
+  const [rating, setRating] = useState(4)
+  const [playing, setPlaying] = useState(false)
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => setRating((current) => current === 5 ? 1 : current + 1), 900)
+    return () => window.clearInterval(timer)
+  }, [playing])
+
+  return (
+    <div className="p-5 md:p-7">
+      <div className="mb-5 flex items-center justify-between">
+        <div>
+          <p className="text-[11px] font-bold">A custom control connected to app data</p>
+          <p className="mt-1 text-[10px] text-muted">Example: customer rating control</p>
+        </div>
+        <button className="flex h-8 items-center gap-1.5 rounded-lg bg-forest px-3 text-[10px] font-bold text-white" onClick={() => setPlaying((current) => !current)}>
+          {playing ? <Pause size={13} /> : <Play size={13} />}
+          {playing ? 'Pause' : 'Animate'}
+        </button>
+      </div>
+
+      <div className="visual-stage grid min-h-[220px] grid-cols-[1fr_1.25fr] items-center gap-4 p-4 sm:gap-8 sm:p-7">
+        <div className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+          <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">App field</p>
+          <motion.div
+            key={rating}
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="mt-2 text-[30px] font-extrabold text-forest"
+          >
+            {rating}
+          </motion.div>
+          <p className="mt-1 text-[9px] text-muted">Customer score</p>
+        </div>
+
+        <motion.div
+          animate={{ borderColor: playing ? ['#d4d5e8', '#8a82b7', '#d4d5e8'] : '#d4d5e8' }}
+          transition={{ duration: 1.8, repeat: playing ? Infinity : 0 }}
+          className="rounded-2xl border border-[#d4d5e8] bg-surface p-4 shadow-sm"
+        >
+          <p className="text-[9px] font-bold uppercase tracking-[.12em] text-muted">PCF star control</p>
+          <div className="mt-3 flex gap-1.5">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <motion.button
+                key={star}
+                onClick={() => { setPlaying(false); setRating(star) }}
+                aria-label={`Set rating to ${star}`}
+                animate={{ scale: star <= rating ? [1, 1.12, 1] : 1, opacity: star <= rating ? 1 : 0.28 }}
+                transition={{ duration: 0.35 }}
+                className="text-[22px] leading-none text-[#776dab]"
+              >
+                ★
+              </motion.button>
+            ))}
+          </div>
+          <p className="mt-3 text-[9px] text-muted">{rating === 1 ? 'Needs attention' : rating < 4 ? 'Could improve' : rating === 4 ? 'Healthy customer' : 'Excellent customer'}</p>
+        </motion.div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-surface px-3.5 py-3">
+        <span className="text-[10px] font-semibold">The control changes what users see, while the app still stores a normal number.</span>
+        <span className="ml-3 shrink-0 rounded-full bg-[#eeebf8] px-2 py-1 text-[9px] font-bold text-[#675c9e]">Bound value: {rating}</span>
+      </div>
+    </div>
+  )
+}
+
 function GenericVisualization({ title }: { title: string }) {
   return <div className="p-5 md:p-7"><div className="mb-4"><p className="text-[11px] font-bold">Build a mental model</p><p className="mt-1 text-[10px] text-muted">Follow how the pieces connect</p></div><div className="visual-stage flex min-h-[206px] flex-col items-center justify-center gap-5 p-6"><div className="rounded-2xl bg-surface px-5 py-3 text-xs font-bold shadow-sm">{title}</div><div className="flex items-center gap-3 text-forest"><span className="h-px w-8 bg-[#bfd3c0]" /><ArrowDown size={15} /><span className="h-px w-8 bg-[#bfd3c0]" /></div><div className="flex flex-wrap justify-center gap-2">{['Main idea', 'How it works', 'Why it matters'].map((item) => <span key={item} className="rounded-xl border border-line bg-surface px-3 py-2 text-[10px] font-semibold">{item}</span>)}</div></div><p className="mt-3 text-[10px] leading-relaxed text-muted">A useful way to understand a new topic is to connect its central idea to the steps around it.</p></div>
 }
@@ -381,6 +525,7 @@ export function Visualization({ topic }: { topic: LearningTopic }) {
     case 'binary': return <BinaryVisualization />
     case 'solar': return <SolarVisualization />
     case 'tokenization': return <TokenizationVisualization />
+    case 'pcf': return <PcfVisualization />
     default: return <GenericVisualization title={topic.title} />
   }
 }

@@ -17,6 +17,69 @@ export async function getLearningTopic(input: string): Promise<LearningTopic> {
   )
   if (known) return known
 
+  if (/power apps|powerplatform|power platform|pcf|component framework|custom control/.test(normalized)) {
+    return {
+      slug: 'what-is-pcf-in-power-platform',
+      title: 'PCF in the Power Platform',
+      category: 'Power Platform',
+      description: 'Learn how Power Apps Component Framework lets developers build reusable custom controls.',
+      readingTime: 7,
+      color: 'lavender',
+      icon: 'sparkles',
+      visualization: 'pcf',
+      explanation: 'PCF stands for Power Apps Component Framework. It lets developers create custom controls that can be used inside Microsoft Power Apps and Dynamics 365. A PCF control combines an interface, such as a slider or rating chart, with the app data it needs. Microsoft provides the control framework, while the developer decides how the control looks and behaves.',
+      intermediate: 'PCF components are reusable code controls built with TypeScript and web technologies. They run inside model-driven apps and selected canvas-app surfaces, declare their inputs in a manifest, receive data and context from the host app, and raise updates so bound values remain synchronized.',
+      advanced: 'The Power Apps Component Framework is a host-managed lifecycle and data-binding contract for custom controls. A control implements init, updateView, getOutputs, and destroy; the manifest describes properties and resource bundles; the platform supplies Context, DataSet, and device capabilities, while developer code remains responsible for DOM isolation, accessible rendering, and efficient updates.',
+      analogy: 'A PCF control is like a custom dashboard instrument. Power Apps provides the dashboard and the data behind it, while the PCF component decides how that data looks and how users interact with it. A normal numeric field might show “4”; a custom PCF rating control could show four active stars.',
+      steps: [
+        'A maker connects a field or data source in a model-driven or canvas app.',
+        'The developer defines properties, such as a value, label, and color, in the control manifest.',
+        'The host app creates the PCF control and passes it the current value and user context.',
+        'When the user changes the control, it sends the new value back to the app.',
+        'The app saves or uses that value like it would for a standard control.',
+      ],
+      examples: [
+        'A “customer health” control shows a score as a colored gauge instead of a plain number.',
+        'A product selector presents searchable cards rather than a basic dropdown.',
+        'A canvas app can use a custom signature pad and store the resulting image in a field.',
+      ],
+      takeaways: [
+        'PCF means Power Apps Component Framework.',
+        'It is used to create custom code components for Power Apps and Dynamics 365.',
+        'The control communicates with the app through declared properties and host context.',
+        'PCF replaces only the presentation and interaction layer when a standard control is not suitable.',
+        'It requires development knowledge; a no-code maker does not need to build the component.',
+      ],
+      quiz: [
+        {
+          id: 'pcf-1',
+          prompt: 'What is PCF primarily used for?',
+          options: ['Building custom controls for Power Apps', 'Creating Microsoft 365 email rules', 'Replacing Dataverse databases'],
+          answer: 0,
+          explanation: 'PCF lets developers build reusable code controls for supported Power Apps experiences.',
+          kind: 'multiple-choice',
+        },
+        {
+          id: 'pcf-2',
+          prompt: 'A PCF control can send a user’s new value back to the host app.',
+          options: ['True', 'False'],
+          answer: 0,
+          explanation: 'A control implements output properties or notifications so the host app can update the bound value.',
+          kind: 'true-false',
+        },
+        {
+          id: 'pcf-3',
+          prompt: 'A custom star-rating control receives a score of 4. What should it display?',
+          options: ['Four highlighted stars', 'A complete rewrite of the database', 'A new Dataverse table'],
+          answer: 0,
+          explanation: 'The control renders the bound value in its own interface while keeping the underlying score as data.',
+          kind: 'scenario',
+        },
+      ],
+      related: ['What is Dataverse?', 'Canvas apps vs. model-driven apps', 'How do Power Apps controls communicate with data?'],
+    }
+  }
+
   if (/token|tokenization|bpe|subword/.test(normalized)) {
     return {
       slug: 'what-is-tokenization-in-llm',
