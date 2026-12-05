@@ -1,0 +1,102 @@
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { ArrowDown, ArrowRight, Pause, Play, RotateCcw, Server, Smartphone } from 'lucide-react'
+import type { LearningTopic } from '../types/learning'
+
+function HttpVisualization() {
+  const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const flow = ['Your browser asks for the page', 'The request travels to a server', 'The server sends the page back']
+  const next = () => setStep((current) => (current + 1) % flow.length)
+  return (
+    <div className="p-5 md:p-7">
+      <div className="mb-5 flex items-center justify-between"><div><p className="text-[11px] font-bold">A request and its reply</p><p className="mt-1 text-[10px] text-muted">Tap play to follow the journey</p></div><div className="flex gap-2"><button className="icon-button !h-8 !w-8" onClick={() => { setStep(0); setPlaying(false) }} aria-label="Reset animation"><RotateCcw size={14} /></button><button className="flex h-8 items-center gap-1.5 rounded-lg bg-forest px-3 text-[10px] font-bold text-white" onClick={() => { setPlaying(!playing); if (!playing) next() }}>{playing ? <Pause size={13} /> : <Play size={13} />}{playing ? 'Pause' : 'Play'}</button></div></div>
+      <div className="relative grid min-h-[150px] grid-cols-3 items-center gap-2">
+        <div className="z-10 mx-auto flex flex-col items-center gap-2"><span className="flex h-14 w-14 items-center justify-center rounded-[17px] bg-surface text-[#4c7e59] shadow-sm"><Smartphone size={25} /></span><span className="text-[10px] font-bold">Your device</span></div>
+        <div className="z-10 mx-auto flex flex-col items-center gap-2"><span className="flex h-14 w-14 items-center justify-center rounded-[17px] bg-surface text-[#8073b7] shadow-sm"><span className="text-[16px] font-extrabold">DNS</span></span><span className="text-[10px] font-bold">The directory</span></div>
+        <div className="z-10 mx-auto flex flex-col items-center gap-2"><span className="flex h-14 w-14 items-center justify-center rounded-[17px] bg-surface text-[#c0805b] shadow-sm"><Server size={25} /></span><span className="text-[10px] font-bold">Website server</span></div>
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M110 65H475M475 88H110" stroke="#cfddcf" strokeWidth="2" strokeDasharray="5 6" />
+          {step < 2 ? <motion.circle key={`req-${step}`} cx="110" cy="65" r="6" fill="#4a8d5c" animate={{ cx: [110, 475], opacity: [1, 1] }} transition={{ duration: 1.2 }} /> : <motion.circle key="reply" cx="475" cy="88" r="6" fill="#b87953" animate={{ cx: [475, 110] }} transition={{ duration: 1.2 }} />}
+        </svg>
+        <span className="absolute left-[17%] top-2 text-[9px] font-semibold text-[#4a8d5c]">REQUEST →</span><span className="absolute right-[17%] bottom-2 text-[9px] font-semibold text-[#b87953]">← REPLY</span>
+      </div>
+      <div className="flex items-center justify-between rounded-xl bg-surface px-3.5 py-3"><span className="text-[10px] font-semibold">{flow[step]}</span><button onClick={next} className="flex items-center gap-1 text-[10px] font-bold text-forest">Next <ArrowRight size={12} /></button></div>
+    </div>
+  )
+}
+
+function NeuralVisualization() {
+  const [trained, setTrained] = useState(false)
+  const layers = [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2]]
+  return (
+    <div className="p-5 md:p-7">
+      <div className="mb-4 flex items-center justify-between"><div><p className="text-[11px] font-bold">A model learns from examples</p><p className="mt-1 text-[10px] text-muted">Click “Train the model” to improve its guess</p></div><button onClick={() => setTrained(!trained)} className="flex h-8 items-center gap-1.5 rounded-lg bg-forest px-3 text-[10px] font-bold text-white"><RotateCcw size={12} />{trained ? 'Reset model' : 'Train the model'}</button></div>
+      <div className="visual-stage relative flex min-h-[206px] items-center justify-around px-3">
+        {layers.map((layer, layerIndex) => <div key={layerIndex} className="z-10 flex flex-col justify-center gap-3">{layer.map((node) => <motion.div key={`${layerIndex}-${node}`} animate={{ scale: trained && layerIndex === 1 ? 1.12 : 1, backgroundColor: trained && layerIndex === 1 ? '#cce5d2' : '#fff' }} className={`flex h-9 w-9 items-center justify-center rounded-full border text-[9px] font-bold shadow-sm ${layerIndex === 0 ? 'border-[#c9d9c9] text-[#487653]' : layerIndex === 2 ? 'border-[#e8d7c8] text-[#a8704b]' : 'border-[#ddd6ef] text-[#7969ad]'}`}>{layerIndex === 0 ? ['●', '●', '●'][node] : layerIndex === 2 ? node === 1 ? '✓' : '·' : '∑'}</motion.div>)}</div>)}
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">{[0, 1, 2].flatMap((a) => [0, 1, 2, 3].map((b) => <line key={`a-${a}-${b}`} x1="120" y1={52 + a * 55} x2="300" y2={30 + b * 42} stroke={trained ? '#8bb994' : '#d8e1d7'} strokeWidth={trained ? 2 : 1} />))}{[0, 1, 2, 3].flatMap((a) => [0, 1, 2].map((b) => <line key={`b-${a}-${b}`} x1="300" y1={30 + a * 42} x2="480" y2={52 + b * 55} stroke={trained ? '#a89bcf' : '#e1ddec'} strokeWidth={trained ? 2 : 1} />))}</svg>
+        <span className="absolute bottom-2 left-4 text-[9px] font-semibold text-muted">Examples</span><span className="absolute bottom-2 right-4 text-[9px] font-semibold text-muted">Prediction</span>
+      </div>
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-surface px-3.5 py-3"><span className="text-[10px] font-semibold">{trained ? 'Training helped the model spot a pattern.' : 'The model starts with a rough guess.'}</span><span className="rounded-full bg-[#f0edff] px-2 py-1 text-[9px] font-bold text-[#7668ac]">{trained ? 'Better pattern' : 'Learning'}</span></div>
+    </div>
+  )
+}
+
+function BinaryVisualization() {
+  const values = [4, 9, 13, 18, 24, 31, 37, 42, 56, 63, 71]
+  const [low, setLow] = useState(0)
+  const [high, setHigh] = useState(values.length - 1)
+  const [target, setTarget] = useState(42)
+  const mid = Math.floor((low + high) / 2)
+  const found = low <= high && values[mid] === target
+  function next() {
+    if (low > high || found) { setLow(0); setHigh(values.length - 1); return }
+    if (values[mid] < target) setLow(mid + 1)
+    else if (values[mid] > target) setHigh(mid - 1)
+    else setLow(0)
+  }
+  return (
+    <div className="p-5 md:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[11px] font-bold">Find a number in a sorted list</p><p className="mt-1 text-[10px] text-muted">Target: <strong className="text-ink">{target}</strong> · Compare the middle each time</p></div><div className="flex gap-2"><select value={target} onChange={(event) => { setTarget(Number(event.target.value)); setLow(0); setHigh(values.length - 1) }} className="rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold"><option value={42}>Find 42</option><option value={24}>Find 24</option><option value={71}>Find 71</option></select><button onClick={next} className="flex h-8 items-center gap-1.5 rounded-lg bg-forest px-3 text-[10px] font-bold text-white"><ArrowRight size={12} />{found ? 'Again' : 'Next step'}</button></div></div>
+      <div className="flex min-h-[116px] items-end justify-center gap-1.5 overflow-x-auto pb-2 sm:gap-2">
+        {values.map((value, index) => {
+          const discarded = index < low || index > high
+          const active = index === mid && low <= high
+          return <motion.div key={value} layout className={`flex h-12 w-8 shrink-0 items-center justify-center rounded-lg border text-[10px] font-bold transition-all sm:w-10 ${discarded ? 'border-transparent bg-[#eceee9] text-[#adb2aa] dark:bg-[#252d26]' : active ? 'border-[#5b9868] bg-[#dceedd] text-[#326441] ring-2 ring-[#a7cbaa]' : 'border-line bg-surface text-ink'}`}>{value}</motion.div>
+        })}
+      </div>
+      <div className="mt-2 flex items-center justify-between rounded-xl bg-surface px-3.5 py-3"><span className="text-[10px] font-semibold">{low > high ? 'Target not found in this list.' : found ? `Found ${target}! Each step cuts the list in half.` : `Check ${values[mid]} — ${values[mid] < target ? 'keep the right half' : 'keep the left half'}.`}</span><span className="rounded-full bg-green-soft px-2 py-1 text-[9px] font-bold text-forest">{low > high ? 'Not found' : found ? 'Found' : `Check ${mid + 1}`}</span></div>
+    </div>
+  )
+}
+
+function SolarVisualization() {
+  const [planet, setPlanet] = useState('Earth')
+  const planets = [{ name: 'Mercury', size: 8, orbit: 55, color: '#b69b83', duration: 4 }, { name: 'Earth', size: 12, orbit: 91, color: '#5790be', duration: 7 }, { name: 'Jupiter', size: 18, orbit: 127, color: '#d3a16f', duration: 11 }]
+  return (
+    <div className="p-5 md:p-7">
+      <div className="mb-4"><p className="text-[11px] font-bold">Gravity keeps planets in motion</p><p className="mt-1 text-[10px] text-muted">Select a planet to learn about its path</p></div>
+      <div className="visual-stage relative flex h-[228px] items-center justify-center overflow-hidden">
+        <div className="absolute h-7 w-7 rounded-full bg-[#f8c963] shadow-[0_0_30px_8px_rgba(248,201,99,.25)]" />
+        {planets.map((item) => <motion.div key={item.name} className="absolute rounded-full border border-[#d6dfd5] dark:border-[#455448]" style={{ left: '50%', top: '50%', width: item.orbit * 2, height: item.orbit * 2, marginLeft: -item.orbit, marginTop: -item.orbit }} animate={{ rotate: 360 }} transition={{ duration: item.duration, repeat: Infinity, ease: 'linear' }}><button aria-label={`Select ${item.name}`} onClick={() => setPlanet(item.name)} className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: item.size, height: item.size, background: item.color }} /></motion.div>)}
+        <div className="absolute bottom-3 left-4 flex gap-2">{planets.map((item) => <button key={item.name} onClick={() => setPlanet(item.name)} className={`rounded-full border px-2 py-1 text-[9px] font-semibold ${planet === item.name ? 'border-forest bg-green-soft text-forest' : 'border-line bg-surface text-muted'}`}>{item.name}</button>)}</div>
+        <span className="absolute right-4 top-3 flex items-center gap-1 text-[9px] text-muted"><ArrowDown size={11} /> Gravity pulls inward</span>
+      </div>
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-surface px-3.5 py-3"><span className="text-[10px] font-semibold">{planet} stays in orbit as gravity pulls and motion carries it forward.</span><span className="rounded-full bg-[#fff3dc] px-2 py-1 text-[9px] font-bold text-[#a47b28]">Orbiting</span></div>
+    </div>
+  )
+}
+
+function GenericVisualization({ title }: { title: string }) {
+  return <div className="p-5 md:p-7"><div className="mb-4"><p className="text-[11px] font-bold">Build a mental model</p><p className="mt-1 text-[10px] text-muted">Follow how the pieces connect</p></div><div className="visual-stage flex min-h-[206px] flex-col items-center justify-center gap-5 p-6"><div className="rounded-2xl bg-surface px-5 py-3 text-xs font-bold shadow-sm">{title}</div><div className="flex items-center gap-3 text-forest"><span className="h-px w-8 bg-[#bfd3c0]" /><ArrowDown size={15} /><span className="h-px w-8 bg-[#bfd3c0]" /></div><div className="flex flex-wrap justify-center gap-2">{['Main idea', 'How it works', 'Why it matters'].map((item) => <span key={item} className="rounded-xl border border-line bg-surface px-3 py-2 text-[10px] font-semibold">{item}</span>)}</div></div><p className="mt-3 text-[10px] leading-relaxed text-muted">A useful way to understand a new topic is to connect its central idea to the steps around it.</p></div>
+}
+
+export function Visualization({ topic }: { topic: LearningTopic }) {
+  switch (topic.visualization) {
+    case 'http': return <HttpVisualization />
+    case 'neural': return <NeuralVisualization />
+    case 'binary': return <BinaryVisualization />
+    case 'solar': return <SolarVisualization />
+    default: return <GenericVisualization title={topic.title} />
+  }
+}
