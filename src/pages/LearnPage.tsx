@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, Copy, Lightbulb, L
 import { getLearningTopic } from '../services/ai/mockAI'
 import { useLearningStore } from '../store/useLearningStore'
 import type { Difficulty, ExplanationLength, LearningTopic } from '../types/learning'
-import { Visualization } from '../components/Visualization'
+import { ConceptAnimation, Visualization } from '../components/Visualization'
 
 const difficulties: Difficulty[] = ['Beginner', 'Intermediate', 'Advanced']
 
@@ -116,6 +116,7 @@ export function LearnPage() {
             <section className="card-surface soft-shadow rounded-[20px] p-5 md:p-7">
               <div className="mb-4 flex items-center justify-between"><div className="flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-soft text-forest"><Sparkles size={17} /></span><div><h2 className="text-[16px] font-bold">The simple version</h2><p className="mt-0.5 text-[10px] text-muted">Let’s start with the big picture</p></div></div><button onClick={copyExplanation} className="icon-button !h-9 !w-9" aria-label="Copy explanation">{copied ? <Check size={15} className="text-forest" /> : <Copy size={15} />}</button></div>
               <p className="lesson-copy">{explanation}</p>
+              <ConceptAnimation topic={topic} />
               <div className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-[10px] text-muted"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#fff3dc] text-[#aa822e]"><Lightbulb size={13} /></span>Good learning starts with a clear mental picture.</div>
             </section>
 

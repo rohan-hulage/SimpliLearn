@@ -1,7 +1,104 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, Pause, Play, RotateCcw, Server, Smartphone } from 'lucide-react'
 import type { LearningTopic } from '../types/learning'
+
+export function ConceptAnimation({ topic }: { topic: LearningTopic }) {
+  const [activeStep, setActiveStep] = useState(0)
+  const [playing, setPlaying] = useState(true)
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => {
+      setActiveStep((current) => (current + 1) % topic.steps.length)
+    }, 2600)
+    return () => window.clearInterval(timer)
+  }, [playing, topic.steps.length])
+
+  const nodeLabels = topic.visualization === 'http'
+    ? ['You', 'Network', 'Server']
+    : topic.visualization === 'neural'
+      ? ['Examples', 'Model', 'Prediction']
+      : topic.visualization === 'binary'
+        ? ['Sorted list', 'Middle', 'Answer']
+        : topic.visualization === 'solar'
+          ? ['Motion', 'Gravity', 'Orbit']
+          : ['Idea', 'Connect', 'Understand']
+
+  return (
+    <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-[#f7f9f5] dark:bg-[#18221b]">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <div>
+          <p className="text-[10px] font-bold text-forest">Watch the idea unfold</p>
+          <p className="mt-0.5 text-[9px] text-muted">Step {activeStep + 1} of {topic.steps.length}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setPlaying((current) => !current)}
+          className="icon-button !h-8 !w-8"
+          aria-label={playing ? 'Pause explanation animation' : 'Play explanation animation'}
+        >
+          {playing ? <Pause size={13} /> : <Play size={13} />}
+        </button>
+      </div>
+
+      <div className="relative grid h-[126px] grid-cols-3 items-center px-4">
+        {nodeLabels.map((label, index) => (
+          <div key={label} className="z-10 flex flex-col items-center gap-2">
+            <motion.div
+              animate={{
+                scale: activeStep % 3 === index ? [1, 1.12, 1] : 1,
+                y: activeStep % 3 === index ? [0, -4, 0] : 0,
+              }}
+              transition={{ duration: 1.1, repeat: playing && activeStep % 3 === index ? Infinity : 0 }}
+              className={`flex h-12 w-12 items-center justify-center rounded-2xl border text-[11px] font-extrabold shadow-sm ${
+                activeStep % 3 === index
+                  ? 'border-[#8bb895] bg-[#e3f0e5] text-[#397150]'
+                  : 'border-line bg-surface text-muted'
+              }`}
+            >
+              {index + 1}
+            </motion.div>
+            <motion.span
+              animate={{ opacity: activeStep % 3 === index ? 1 : 0.58 }}
+              className="text-[9px] font-bold"
+            >
+              {label}
+            </motion.span>
+          </div>
+        ))}
+
+        <svg className="absolute inset-x-4 top-0 h-full w-[calc(100%-32px)]" viewBox="0 0 600 126" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M88 63H512" fill="none" stroke="#cfdacf" strokeWidth="2" strokeDasharray="6 8" />
+          <motion.circle
+            key={activeStep}
+            r="7"
+            cy="63"
+            fill={topic.visualization === 'solar' ? '#e7b84d' : '#5c9a6b'}
+            initial={{ cx: 88, opacity: 0 }}
+            animate={{
+              cx: activeStep % 3 === 0 ? [88, 300] : activeStep % 3 === 1 ? [300, 512] : [512, 88],
+              opacity: [0, 1, 1, 0],
+            }}
+            transition={{ duration: 2.1, repeat: playing ? Infinity : 0, ease: 'easeInOut' }}
+          />
+        </svg>
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={activeStep}
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
+          className="min-h-[62px] border-t border-line px-4 py-3 text-[11px] leading-[1.65] text-muted"
+        >
+          {topic.steps[activeStep]}
+        </motion.p>
+      </AnimatePresence>
+    </div>
+  )
+}
 
 function HttpVisualization() {
   const [step, setStep] = useState(0)
